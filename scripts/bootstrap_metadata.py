@@ -1,11 +1,19 @@
 from pathlib import Path
 import json
+import re
 
 DATASET_DIR = Path("data/training/pop-art-v1")
 IMAGES_DIR = DATASET_DIR / "images"
 METADATA_FILE = DATASET_DIR / "metadata.jsonl"
 
 VALID_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
+
+
+def natural_sort_key(path):
+    return [
+        int(part) if part.isdigit() else part.lower()
+        for part in re.split(r"(\d+)", path.name)
+    ]
 
 
 def load_existing_metadata():
@@ -45,9 +53,12 @@ def main():
         raise FileNotFoundError(f"Image directory not found: {IMAGES_DIR}")
 
     image_paths = sorted(
-        path
-        for path in IMAGES_DIR.iterdir()
-        if path.is_file() and path.suffix.lower() in VALID_EXTENSIONS
+        (
+            path
+            for path in IMAGES_DIR.iterdir()
+            if path.is_file() and path.suffix.lower() in VALID_EXTENSIONS
+        ),
+        key=natural_sort_key,
     )
 
     existing_records = load_existing_metadata()
