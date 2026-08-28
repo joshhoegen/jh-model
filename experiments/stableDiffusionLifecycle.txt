@@ -1,0 +1,31 @@
+your artwork
+    ↓
+   VAE
+    ↓
+latent representation
+    ↓
+add controlled noise
+    ↓
+denoising model  ←  text representation
+    ↓                  ↑
+prediction         text encoder
+    ↓                  ↑
+   loss             caption/prompt
+    ↓
+backward()
+    ↓
+LoRA parameters change
+
+------------
+
+512×512 artwork
+      ↓
+    encoder
+      ↓
+small numerical representation
+      ↓
+    decoder
+      ↓
+reconstructed 512×512 artwork
+
+-------------
