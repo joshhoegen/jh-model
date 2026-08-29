@@ -1,0 +1,24 @@
+[model]
+base_model = "runwayml/stable-diffusion-v1-5"
+resolution = 512
+
+[data]
+images_dir = "data/training/pop-art-v1/images"
+metadata_file = "data/metadata.pop-art-v1.jsonl"
+validation_prompts = "configs/validation-prompts.pop-art-v1.txt"
+trigger = "jhpop"
+
+[lora]
+rank = 4
+alpha = 4
+
+[training]
+epochs = 10
+batch_size = 1
+gradient_accumulation_steps = 4
+learning_rate = 1e-4
+weight_decay = 0.01
+seed = 1337
+
+[output]
+dir = "outputs/pop-art-v1"
