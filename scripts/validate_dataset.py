@@ -3,8 +3,9 @@ from collections import Counter
 from PIL import Image
 import json
 
-IMAGES_DIR = Path("data/training/pop-art-v1/images")
 METADATA_FILE = Path("data/metadata.pop-art-v1.jsonl")
+DATA_ROOT = METADATA_FILE.parent
+IMAGES_DIR = DATA_ROOT / "training/pop-art-v1/images"
 
 VALID_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 TRIGGER = "jhpop"
@@ -36,12 +37,16 @@ def main():
     records = load_metadata()
 
     image_paths = {
-        f"images/{path.name}": path
+        path.relative_to(DATA_ROOT).as_posix(): path
         for path in IMAGES_DIR.iterdir()
-        if path.is_file() and path.suffix.lower() in VALID_EXTENSIONS
+        if path.is_file()
+        and path.suffix.lower() in VALID_EXTENSIONS
     }
 
-    metadata_names = [record.get("file_name") for record in records]
+    metadata_names = [
+        record.get("file_name")
+        for record in records
+    ]
 
     missing_files = []
     missing_captions = []
@@ -71,14 +76,19 @@ def main():
 
             with Image.open(path) as image:
                 width, height = image.size
-                dimensions.append((file_name, width, height))
+                dimensions.append(
+                    (file_name, width, height)
+                )
 
         except Exception as error:
-            unreadable_images.append((file_name, str(error)))
+            unreadable_images.append(
+                (file_name, str(error))
+            )
 
     duplicate_metadata = [
         file_name
-        for file_name, count in Counter(metadata_names).items()
+        for file_name, count
+        in Counter(metadata_names).items()
         if file_name and count > 1
     ]
 
@@ -125,7 +135,8 @@ def main():
     if smallest:
         print(
             "smallest image:          "
-            f"{smallest[0]} ({smallest[1]}x{smallest[2]})"
+            f"{smallest[0]} "
+            f"({smallest[1]}x{smallest[2]})"
         )
 
     print(f"missing files:           {len(missing_files)}")
@@ -147,6 +158,7 @@ def main():
     for name, values in problems.items():
         if values:
             print(f"\n{name}:")
+
             for value in values:
                 print(f"  {value}")
 

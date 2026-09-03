@@ -7,7 +7,7 @@ IMAGES_DIR = DATASET_DIR / "images"
 METADATA_FILE = DATASET_DIR / "metadata.jsonl"
 
 VALID_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
-
+DATA_ROOT = Path("data")
 
 def natural_sort_key(path):
     return [
@@ -68,7 +68,7 @@ def main():
     preserved = 0
 
     for image_path in image_paths:
-        file_name = f"images/{image_path.name}"
+        file_name = image_path.relative_to(DATA_ROOT).as_posix()
 
         if file_name in existing_records:
             record = existing_records[file_name]
