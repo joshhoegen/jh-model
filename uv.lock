@@ -446,6 +446,7 @@ source = { editable = "." }
 dependencies = [
     { name = "accelerate" },
     { name = "diffusers" },
+    { name = "huggingface-hub" },
     { name = "peft" },
     { name = "safetensors" },
     { name = "torch" },
@@ -457,6 +458,7 @@ dependencies = [
 requires-dist = [
     { name = "accelerate", specifier = ">=1.14.0" },
     { name = "diffusers", specifier = ">=0.40.0" },
+    { name = "huggingface-hub", specifier = ">=1.29.0" },
     { name = "peft", specifier = ">=0.20.0" },
     { name = "safetensors", specifier = ">=0.8.0" },
     { name = "torch", specifier = ">=2.13.0" },
