@@ -7,27 +7,27 @@ from diffusers import StableDiffusionPipeline
 MODEL_ID = "runwayml/stable-diffusion-v1-5"
 
 PROMPT = "jhpop, a robot in love"
-# "jhpop, a black cat surrounded by hearts"
 SEED = 1337
 
-OUTPUT_DIR = Path(
-    "outputs/pop-art-v1/checkpoint-comparison-robot"
-    # "outputs/pop-art-v1/checkpoint-comparison"
+CHECKPOINT_DIR = Path(
+    "outputs/pop-art-v1/checkpoints/epoch-10"
 )
 
-CHECKPOINTS = [
-    ("epoch-01", Path("outputs/pop-art-v1/checkpoints/epoch-01")),
-    ("epoch-04", Path("outputs/pop-art-v1/checkpoints/epoch-04")),
-    ("epoch-07", Path("outputs/pop-art-v1/checkpoints/epoch-07")),
-    ("epoch-10", Path("outputs/pop-art-v1/checkpoints/epoch-10")),
+LORA_WEIGHTS = [
+    0.5,
+    1.0,
+    1.5,
+    2.0,
 ]
 
+OUTPUT_DIR = Path(
+    "outputs/pop-art-v1/lora-weight-comparison-robot"
+)
 
 OUTPUT_DIR.mkdir(
     parents=True,
     exist_ok=True,
 )
-
 
 print("Loading Stable Diffusion...")
 
@@ -64,42 +64,43 @@ def generate_image():
 print("Generating base...")
 
 image = generate_image()
+image.save(OUTPUT_DIR / "base.png")
 
-image.save(
-    OUTPUT_DIR / "base.png"
+
+# --------------------------
+# Load one LoRA checkpoint
+# --------------------------
+
+print("Loading LoRA checkpoint...")
+
+pipe.load_lora_weights(
+    CHECKPOINT_DIR,
+    weight_name="pytorch_lora_weights.safetensors",
+    adapter_name="jhpop",
 )
 
 
 # --------------------------
-# LoRA checkpoints
+# Generate with different LoRA weights
 # --------------------------
 
-for name, checkpoint_dir in CHECKPOINTS:
-    print(f"Generating {name}...")
+for lora_weight in LORA_WEIGHTS:
+    print(f"Generating weight {lora_weight:.1f}...")
 
-    pipe.load_lora_weights(
-        checkpoint_dir,
-        weight_name="pytorch_lora_weights.safetensors",
-        adapter_name="jhpop",
+    pipe.set_adapters(
+        "jhpop",
+        adapter_weights=lora_weight,
     )
 
-    for lora_weight in [0.5, 1.0, 1.5, 2.0]:
-        pipe.set_adapters(
-            "jhpop",
-            adapter_weights=lora_weight,
-        )
+    image = generate_image()
 
-        image = generate_image()
+    image.save(
+        OUTPUT_DIR
+        / f"weight-{lora_weight:.1f}.png"
+    )
 
-        image.save(
-            OUTPUT_DIR
-            / f"weight-{lora_weight:.1f}.png"
-        )
 
-    # Return to the untouched base model before
-    # loading the next checkpoint.
-    pipe.unload_lora_weights()
-
+pipe.unload_lora_weights()
 
 print("\nSaved comparison to:")
 print(OUTPUT_DIR)

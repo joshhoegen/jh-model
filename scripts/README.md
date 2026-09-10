@@ -1,5 +1,20 @@
 # Stable Diffusion / LoRA Experiments
 
+## Reusable experiment runner
+
+For new training experiments, use the manifest runner:
+
+```bash
+uv run python scripts/run_experiment.py experiments/pop-art-pipeline-smoke/manifest.toml --dry-run
+uv run python scripts/run_experiment.py experiments/pop-art-pipeline-smoke/manifest.toml
+uv run python scripts/run_experiment.py experiments/pop-art-pipeline-smoke/manifest.toml --stage analyze
+```
+
+The full command trains and generates validation images; analysis alone reads existing artifacts. Existing runs require explicit `--overwrite` before replacing training outputs. See [the experiment guide](../experiments/README.md) for copying manifests, all stage commands, output paths, and supported settings.
+
+The scripts below remain learning artifacts. `train_lora.py` retains its original standalone behavior, including automatic validation; the new `src/core/` trainer separates these stages.
+
+
 This project builds toward training a LoRA on a custom art dataset. The scripts are intentionally small inspection experiments: each isolates one part of the Stable Diffusion training pipeline so it can be understood before everything is combined into a full trainer.
 
 The rough progression is:

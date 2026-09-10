@@ -1,0 +1,39 @@
+[experiment]
+name = "pop-art-pipeline-smoke"
+
+[model]
+base_model = "runwayml/stable-diffusion-v1-5"
+
+[data]
+metadata_file = "data/metadata.pop-art-v1.jsonl"
+
+[runtime]
+device = "auto"
+
+[lora]
+rank = 4
+alpha = 4
+
+[training]
+epochs = 1
+max_steps = 4
+checkpoint_every = 2
+batch_size = 1
+gradient_accumulation_steps = 4
+learning_rate = 1e-4
+weight_decay = 0.01
+mixed_precision = "no"
+gradient_checkpointing = true
+seed = 1337
+
+[validation]
+prompts = "experiments/pop-art-pipeline-smoke/prompts.txt"
+seeds = [1337]
+states = ["base", "step-000002", "final"]
+inference_steps = 20
+guidance_scale = 7.5
+width = 512
+height = 512
+
+[analysis]
+modules = ["images", "weights", "summary"]
